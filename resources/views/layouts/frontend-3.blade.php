@@ -5,10 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Merit Study Resources — Free past papers, revision notes and practice resources')</title>
-{{--    <title>Merit Study Resources — Free past papers, revision notes and practice resources</title>--}}
+    {{--    <title>Merit Study Resources — Free past papers, revision notes and practice resources</title> --}}
     @yield('page-seo')
-    <meta name="description"
-        content="Free GCSE, IGCSE, AS and A Level past papers, revision notes, topic questions, topic tests, workbooks and worked solutions, organised by subject and exam board.">
+    <meta name="description" content="@yield('meta_description', 'Free GCSE, IGCSE, AS and A Level past papers, revision notes, topic questions, topic tests, workbooks and worked solutions, organised by subject and exam board.')">
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="icon" href="{{ asset('frontend/new/assets/images/logo.png') }}" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,23 +18,31 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('frontend/new/css/style.css') }}" rel="stylesheet">
-     <link href="{{ asset('frontend/new/css/pages.css') }}" rel="stylesheet">
+    <link href="{{ asset('frontend/new/css/pages.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/new/css/subjects.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/new/css/resources.css') }}" rel="stylesheet">
-     <link href="{{ asset('frontend/new/css/bookshop.css') }}" rel="stylesheet">
-     <meta name="google-site-verification" content="lPvNOY9Rj6EYxBxxdKN7QI442VoalhjWTtzDTx_9Jbg" />
-        @php
-        $robots = request()->hasAny(['p','category','cat_s','q']) ? 'noindex, follow' : 'index, follow';
-        @endphp
-
-     @stack('css')
+    <link href="{{ asset('frontend/new/css/bookshop.css') }}" rel="stylesheet">
+    <meta name="google-site-verification" content="lPvNOY9Rj6EYxBxxdKN7QI442VoalhjWTtzDTx_9Jbg" />
+    @php
+        $robots = request()->hasAny(['p', 'category', 'cat_s', 'q']) ? 'noindex, follow' : 'index, follow';
+    @endphp
+    @if (!empty($seo->google_verification))
+        <meta name="google-site-verification" content="{{ $seo->google_verification }}" />
+    @endif
+    @if (!empty($seo->bing_verification))
+        <meta name="msvalidate.01" content="{{ $seo->bing_verification }}" />
+    @endif
+    @stack('css')
 
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YDG4M0JY4F"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
         gtag('js', new Date());
 
         gtag('config', 'G-YDG4M0JY4F');
