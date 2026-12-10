@@ -12,6 +12,27 @@
     $seoLevel   = trim($category->category_name ?? '');
     $seoSite    = 'Merit Study Resources';
 
+    /* ---------- series order: newest year first, then by month ----------
+     | June 2025, November 2025, June 2024, November 2024 ...
+     | Series without a year (e.g. "Specimen") go to the end.
+     * ------------------------------------------------------------------ */
+    $seriesSortKey = function ($series) {
+        $name   = mb_strtolower((string) $series);
+        $year   = preg_match('/\b(19|20)\d{2}\b/', $name, $m) ? (int) $m[0] : 0;
+        $months = ['jan' => 1, 'feb' => 2, 'mar' => 3, 'apr' => 4, 'may' => 5, 'jun' => 6,
+                   'jul' => 7, 'aug' => 8, 'sep' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12];
+        $month  = 99;
+        foreach ($months as $short => $num) {
+            if (str_contains($name, $short)) { $month = $num; break; }
+        }
+        return [$year, $month];
+    };
+    $groupedPapers = collect($groupedPapers ?? [])->sortKeysUsing(function ($a, $b) use ($seriesSortKey) {
+        [$ya, $ma] = $seriesSortKey($a);
+        [$yb, $mb] = $seriesSortKey($b);
+        return [$yb, $ma, (string) $a] <=> [$ya, $mb, (string) $b];   // year ↓, month ↑, name ↑
+    });
+
     // exam years found in the series names, e.g. "June 2024" -> 2024
     $seoSeries = collect($groupedPapers ?? [])->keys();
     $seoYears  = $seoSeries->map(fn ($s) => preg_match('/\b(19|20)\d{2}\b/', (string) $s, $m) ? (int) $m[0] : null)
